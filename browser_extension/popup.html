@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>Password Manager</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; width: 350px; background: #0f172a; color: #e5e7eb;
+      font: 13px/1.45 "Microsoft YaHei UI", system-ui, sans-serif;
+    }
+    .hdr {
+      display: flex; align-items: center; gap: 10px; padding: 12px 14px;
+      background: #16213a; border-bottom: 1px solid #334155;
+    }
+    .hdr img { width: 26px; height: 26px; border-radius: 6px; }
+    .hdr-title { font-size: 14px; font-weight: 700; flex: 1; }
+    .badge { font-size: 11px; padding: 2px 8px; border-radius: 99px; background: #1e293b; color: #94a3b8; }
+    .badge.ok { background: rgba(16,185,129,0.18); color: #34d399; }
+    .badge.warn { background: rgba(245,158,11,0.18); color: #fbbf24; }
+    .wrap { padding: 14px; }
+    .hint { color: #94a3b8; font-size: 12px; margin-bottom: 10px; }
+    input {
+      width: 100%; background: #1a2438; color: #f8fafc; border: 1px solid #334155;
+      border-radius: 8px; padding: 8px 10px; font: inherit; outline: none;
+    }
+    input:focus { border-color: #3b82f6; }
+    button {
+      background: #1e2a40; color: #e5e7eb; border: 1px solid #334155;
+      border-radius: 7px; padding: 6px 12px; font: inherit; cursor: pointer;
+    }
+    button:hover { background: #2a3a57; border-color: #3b82f6; }
+    button.primary {
+      background: #3b82f6; border-color: #3b82f6; color: #fff; font-weight: 600; width: 100%; padding: 8px;
+    }
+    button.primary:hover { background: #2563eb; }
+    .sec-title {
+      font-size: 11px; font-weight: 700; color: #94a3b8; margin: 10px 0 6px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .card-list { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; }
+    .item {
+      background: #1a2438; border: 1px solid #334155; border-radius: 9px; padding: 8px 10px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .item-info { flex: 1; min-width: 0; }
+    .item-name { font-weight: 600; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .item-user { font-size: 12px; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .item-acts { display: flex; gap: 4px; }
+    .item-acts button { padding: 4px 7px; font-size: 11px; }
+    .box {
+      background: #16213a; border: 1px solid #334155; border-radius: 10px; padding: 10px; margin-top: 10px;
+    }
+    .field { margin-bottom: 7px; }
+    .pw-row { display: flex; gap: 5px; }
+    .pw-row input { flex: 1; }
+    .msg { font-size: 12px; color: #fbbf24; margin-top: 6px; min-height: 16px; }
+    .msg.ok { color: #34d399; }
+    .footer-link {
+      font-size: 11px; color: #64748b; text-align: right; margin-top: 10px; cursor: pointer;
+    }
+    .footer-link:hover { color: #94a3b8; text-decoration: underline; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="hdr">
+    <img src="icons/icon48.png" alt="">
+    <div class="hdr-title">Password Manager</div>
+    <span id="badge" class="badge">连接中…</span>
+  </div>
+
+  <!-- 1. 配对页 -->
+  <div id="view-pair" class="wrap hidden">
+    <div class="hint">
+      打开桌面端 <b>Password Manager</b> → 顶部「<b>🧩 浏览器插件</b>」，复制配对码粘贴到下方（只需绑定一次）：
+    </div>
+    <div class="field">
+      <input id="pair-input" type="password" placeholder="在此粘贴桌面端配对码">
+    </div>
+    <button id="pair-btn" class="primary">立即绑定</button>
+    <div id="pair-msg" class="msg"></div>
+  </div>
+
+  <!-- 2. 离线页 -->
+  <div id="view-offline" class="wrap hidden">
+    <div class="hint" id="offline-text">未检测到桌面端运行，请先打开 Password Manager。</div>
+    <button id="retry-btn" class="primary">重新连接</button>
+    <div id="re-pair-1" class="footer-link">更换配对码</div>
+  </div>
+
+  <!-- 3. 已锁定页 -->
+  <div id="view-locked" class="wrap hidden">
+    <div class="hint">桌面端密码库当前处于<b>锁定状态</b>，解锁后即可自动填充与保存网页密码。</div>
+    <button id="unlock-btn" class="primary">🔓 在桌面唤起解锁窗口</button>
+    <div id="locked-msg" class="msg"></div>
+  </div>
+
+  <!-- 4. 已解锁主面板 -->
+  <div id="view-main" class="wrap hidden">
+    <input id="search-input" type="text" placeholder="🔍 搜索全部密码库（名称 / 用户名）…">
+
+    <div class="sec-title">
+      <span id="list-title">当前网页匹配账号</span>
+      <button id="toggle-add-btn" style="padding:2px 8px;font-size:11px;">➕ 保存当前页</button>
+    </div>
+
+    <div id="add-box" class="box hidden">
+      <div class="field"><input id="add-name" type="text" placeholder="网站名称（留空自动提取主域名）"></div>
+      <div class="field"><input id="add-user" type="text" placeholder="用户名 / 邮箱 / 手机号"></div>
+      <div class="field pw-row">
+        <input id="add-pw" type="password" placeholder="密码">
+        <button id="add-eye" type="button" title="按住查看">👁</button>
+      </div>
+      <button id="add-save-btn" class="primary">保存到密码库</button>
+    </div>
+
+    <div id="item-list" class="card-list"></div>
+    <div id="main-msg" class="msg"></div>
+    <div id="re-pair-2" class="footer-link">重新配对</div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

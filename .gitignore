@@ -1,0 +1,21 @@
+# 个人加密数据与本地配置（绝对不要上传到 GitHub！）
+vault.dat
+vault.dat.bak
+*.pmbak
+settings.json
+lockout.json
+recovery_lockout.json
+*.cer
+*.pfx
+*.key
+
+# Python & 打包产物
+__pycache__/
+*.py[cod]
+build/
+dist/
+*.spec
+*.exe
+_internal/
+.vscode/
+.idea/

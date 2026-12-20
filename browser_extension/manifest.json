@@ -1,0 +1,56 @@
+{
+  "manifest_version": 3,
+  "name": "Password Manager 本地密码助手",
+  "version": "1.0.0",
+  "description": "与本地 Password Manager 桌面端加密联动：自动提示保存/更新网页密码、一键自动填充（纯本地通信，不走云端）。",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxN3PFviE+CneD7U8eF0kRHo0wcOv7wmrlwdHlQuaF3Ry+43DxTtDhsDcmewnJwT316LunbO9OozvlOAdaYircmDKb98jKN1r+Pfr6bG9BEBaR/PINboqBtvfZiNKQ77DpdQWGI6dkckaq2q0m981GANPFmoutFuO+XufR33rFtnqohLFNodJEodsSH/LWFA4HectBwGl4aFA+FXBcC4/x0/kcskRbvfZ3LS7jVOPrA8+JsxH56cSQxPrHi00K2SPl/jknb/W4yiBlq+yKS7xPVwsTlW5ZA4l0nAHyiTd2MPllC13+c4CR+cJWw/kTVxH7nvcTDebKwqySF/k2kyxBwIDAQAB",
+  "permissions": [
+    "storage",
+    "tabs",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1:47831/*"
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "Password Manager",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "icons/icon48.png"
+      ],
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ]
+    }
+  ]
+}
